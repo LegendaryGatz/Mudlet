@@ -167,11 +167,11 @@ TMxpTagProcessor::TMxpTagProcessor()
     mSupportedMxpElements["small"] = QVector<QString>();
     mSupportedMxpElements["tt"] = QVector<QString>();
 
-    mRegisteredHandlers.append(QSharedPointer<TMxpTagHandler>(new TMxpFormattingTagsHandler()));
-
     // Custom element support
     registerHandler(TMxpFeatureOptions({"element", {"name", "definition", "att", "tag", "flag", "open", "delete", "empty"}}), new TMxpElementDefinitionHandler());
     registerHandler(new TMxpCustomElementTagHandler());
+    // After the custom elements, as a game can define its own element under one of these names
+    registerHandler(new TMxpFormattingTagsHandler());
 }
 
 void TMxpTagProcessor::registerHandler(const TMxpFeatureOptions& supports, TMxpTagHandler* handler)

@@ -44,6 +44,7 @@ class TMxpTagProcessor : public TMxpContext
 
     TMxpElementRegistry mMxpElementRegistry;
     TEntityResolver mEntityResolver;
+    bool mOpenLine = false;
 
 public:
     TMxpTagProcessor();
@@ -60,6 +61,9 @@ public:
     TMxpTagHandler& getMainHandler() override;
 
     TEntityResolver& getEntityResolver() override;
+
+    bool isOpenLine() const override { return mOpenLine; }
+    void setOpenLine(const bool openLine) { mOpenLine = openLine; }
 };
 
 #endif //MUDLET_TMXPTAGPROCESSOR_H

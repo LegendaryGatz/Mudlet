@@ -382,6 +382,7 @@ TMxpProcessingResult TMxpProcessor::processMxpInput(char& ch, bool resolveCustom
 
         const bool softBreak = tag->isStartTag() && tag->isNamed(qsl("SBR"));
         const bool noBreak = tag->isStartTag() && tag->isNamed(qsl("NOBR"));
+        mMxpTagProcessor.setOpenLine(mMXP_MODE == MXP_MODE_OPEN);
         TMxpTagHandlerResult const result = (softBreak || noBreak) ? MXP_TAG_HANDLED : mMxpTagProcessor.handleTag(mMxpTagProcessor, *mpMxpClient, tag.get());
 
         // The line's mode, not the default: an open line under a secure default would stay secure

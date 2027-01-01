@@ -190,6 +190,16 @@ describe("Tests the tags MXP handles", function()
       assert.is_nil(joined:find("<P>", 1, true), joined)
     end)
 
+    for _, name in ipairs({"P", "H1", "S", "TT"}) do
+      it(("uses the %s element a game defines instead of the built-in tag"):format(name), function()
+        finally(function() feed(("<!ELEMENT %s DELETE>"):format(name)) end)
+        feed(([[<!ELEMENT %s '<SEND HREF="look &text;">' OPEN>]]):format(name))
+        local event = sendEvent(("<%s>mxpOwnElement</%s>"):format(name, name))
+        assert.is_table(event)
+        assert.are.same({"send([[\nlook mxpOwnElement]])"}, event.actions)
+      end)
+    end
+
     it("answers with a minus for P, as it does not join a paragraph's lines", function()
       local sent = replyTo("<SUPPORT p>")
       assert.are.equal(1, #sent)

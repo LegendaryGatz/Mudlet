@@ -39,6 +39,9 @@ public:
     virtual TEntityResolver& getEntityResolver() = 0;
 
     virtual TMxpTagHandler& getMainHandler() = 0;
+
+    // Whether the line being read is an open one, whose text can use a game's elements only if they are OPEN
+    virtual bool isOpenLine() const { return false; }
 };
 
 #endif //MUDLET_TMXPCONTEXT_H

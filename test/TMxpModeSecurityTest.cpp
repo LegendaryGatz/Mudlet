@@ -427,6 +427,75 @@ private slots:
   }
 
   // ---------------------------------------------------------------
+  // Elements a game defines under the name of a built-in style tag
+  // ---------------------------------------------------------------
+
+  void testGameDefinitionOfStyleTagWins() {
+    TMxpStubClient client;
+    TMxpProcessor processor(&client);
+
+    processor.setMode(MXP_MODE_CODE_SECURE);
+    processAndCollectOutput(processor,
+                            "<!ELEMENT P '<SEND HREF=\"look\">'><P>Bob</P>");
+    QCOMPARE(client.mHrefs.size(), 1);
+    QVERIFY(client.mHrefs.first().contains(qsl("look")));
+
+    client.mHrefs.clear();
+    processAndCollectOutput(processor, "<!ELEMENT P DELETE>");
+    QCOMPARE(processAndCollectOutput(processor, "<P>Bob</P>"), QString());
+    QVERIFY(client.mHrefs.isEmpty());
+  }
+
+  void testGameDefinitionOfStyleTagCanUseTheBuiltInOne() {
+    TMxpStubClient client;
+    TMxpProcessor processor(&client);
+
+    processor.setMode(MXP_MODE_CODE_SECURE);
+    processAndCollectOutput(processor, "<!ELEMENT B '<COLOR red><B>'><B>");
+    QCOMPARE(client.fgColor, qsl("red"));
+    QCOMPARE(client.boldCounter, 1u);
+
+    processAndCollectOutput(processor, "</B>");
+    QVERIFY(client.fgColor.isEmpty());
+    QCOMPARE(client.boldCounter, 0u);
+  }
+
+  void testStyleTagKeepsItsStyleWithoutADefinition() {
+    TMxpStubClient client;
+    TMxpProcessor processor(&client);
+
+    processor.setMode(MXP_MODE_CODE_SECURE);
+    processAndCollectOutput(processor, "<!ELEMENT B FLAG=\"RoomName\"><B>");
+    QVERIFY(client.bold());
+    processAndCollectOutput(processor, "</B>");
+    QVERIFY(!client.bold());
+  }
+
+  void testGameDefinitionOfStyleTagOnOpenLine() {
+    TMxpStubClient client;
+    TMxpProcessor processor(&client);
+
+    // Not OPEN, so an open line gets the built-in tag
+    processor.setMode(MXP_MODE_CODE_SECURE);
+    processAndCollectOutput(processor, "<!ELEMENT B '<COLOR red>'>");
+    processor.setMode(MXP_MODE_CODE_OPEN);
+    processAndCollectOutput(processor, "<B>");
+    QVERIFY(client.bold());
+    QVERIFY(client.fgColor.isEmpty());
+    processAndCollectOutput(processor, "</B>");
+    QVERIFY(!client.bold());
+
+    processor.setMode(MXP_MODE_CODE_SECURE);
+    processAndCollectOutput(processor, "<!ELEMENT B '<COLOR red>' OPEN>");
+    processor.setMode(MXP_MODE_CODE_OPEN);
+    processAndCollectOutput(processor, "<B>");
+    QVERIFY(!client.bold());
+    QCOMPARE(client.fgColor, qsl("red"));
+    processAndCollectOutput(processor, "</B>");
+    QVERIFY(client.fgColor.isEmpty());
+  }
+
+  // ---------------------------------------------------------------
   // Integration: MXP spec example should work in SECURE mode
   // ---------------------------------------------------------------
 

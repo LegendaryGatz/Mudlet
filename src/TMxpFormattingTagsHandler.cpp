@@ -26,6 +26,11 @@ bool TMxpFormattingTagsHandler::supports(TMxpContext& ctx, TMxpClient& client, M
     Q_UNUSED(ctx)
     Q_UNUSED(client)
 
+    return isFormattingTag(tag);
+}
+
+bool TMxpFormattingTagsHandler::isFormattingTag(const MxpTag* tag)
+{
     return tag->isNamed(qsl("B")) || tag->isNamed(qsl("BOLD")) || tag->isNamed(qsl("STRONG")) || tag->isNamed(qsl("H")) || tag->isNamed(qsl("HIGH")) || tag->isNamed(qsl("I"))
            || tag->isNamed(qsl("ITALIC")) || tag->isNamed(qsl("EM")) || tag->isNamed(qsl("U")) || tag->isNamed(qsl("UNDERLINE")) || tag->isNamed(qsl("S")) || tag->isNamed(qsl("STRIKEOUT")) ||
            // Additional HTML tags - recognized but not styled differently:

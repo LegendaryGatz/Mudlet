@@ -26,6 +26,8 @@
 class TMxpFormattingTagsHandler : public TMxpTagHandler
 {
 public:
+    static bool isFormattingTag(const MxpTag* tag);
+
     bool supports(TMxpContext& ctx, TMxpClient& client, MxpTag* tag) override;
 
     TMxpTagHandlerResult handleStartTag(TMxpContext& ctx, TMxpClient& client, MxpStartTag* tag) override;

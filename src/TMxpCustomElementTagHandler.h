@@ -41,11 +41,7 @@ class TMxpCustomElementTagHandler : public TMxpTagHandler
     const QMap<QString, QString>& parseFlagAttributes(const MxpStartTag* tag, const TMxpElement& el);
 
 public:
-    bool supports(TMxpContext& ctx, TMxpClient& client, MxpTag* tag) override
-    {
-        Q_UNUSED(client)
-        return ctx.getElementRegistry().containsElement(tag->getName());
-    }
+    bool supports(TMxpContext& ctx, TMxpClient& client, MxpTag* tag) override;
 
     TMxpTagHandlerResult handleStartTag(TMxpContext& ctx, TMxpClient& client, MxpStartTag* tag) override;
     TMxpTagHandlerResult handleEndTag(TMxpContext& ctx, TMxpClient& client, MxpEndTag* tag) override;

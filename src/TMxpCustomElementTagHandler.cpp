@@ -21,6 +21,7 @@
 #include "TMxpCustomElementTagHandler.h"
 #include "TEntityResolver.h"
 #include "TMxpClient.h"
+#include "TMxpFormattingTagsHandler.h"
 #include "TMxpTagParser.h"
 #include "TStringUtils.h"
 
@@ -32,6 +33,28 @@ static constexpr qsizetype maxElementExpansionDepth = 32;
 bool TMxpCustomElementTagHandler::mayExpand(const QString& key) const
 {
     return mElementsBeingExpanded.size() < maxElementExpansionDepth && !mElementsBeingExpanded.contains(key);
+}
+
+bool TMxpCustomElementTagHandler::supports(TMxpContext& ctx, TMxpClient& client, MxpTag* tag)
+{
+    Q_UNUSED(client)
+    const TMxpElementRegistry& registry = ctx.getElementRegistry();
+    const QString& name = tag->getName();
+    if (!registry.containsElement(name)) {
+        return false;
+    }
+    if (!TMxpFormattingTagsHandler::isFormattingTag(tag)) {
+        return true;
+    }
+
+    // Mudlet's own tag of this name is used when the game's has nothing to put in its place or cannot be expanded,
+    // as inside its own definition
+    const TMxpElement element = registry.getElement(name);
+    if (element.definition.isEmpty() || !mayExpand(name.toUpper())) {
+        return false;
+    }
+    // And for a tag in the text of an open line, which can be another player's, unless the game's is OPEN
+    return element.open || !ctx.isOpenLine() || !mElementsBeingExpanded.isEmpty();
 }
 
 TMxpTagHandlerResult TMxpCustomElementTagHandler::handleStartTag(TMxpContext& ctx, TMxpClient& client, MxpStartTag* tag)
