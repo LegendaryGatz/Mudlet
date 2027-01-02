@@ -495,6 +495,22 @@ private slots:
     QVERIFY(client.fgColor.isEmpty());
   }
 
+  void testOpenElementCanUseGameDefinitionOfStyleTag() {
+    TMxpStubClient client;
+    TMxpProcessor processor(&client);
+
+    // B is not OPEN, but it is the game that uses it, in the definition of I
+    processor.setMode(MXP_MODE_CODE_SECURE);
+    processAndCollectOutput(processor, "<!ELEMENT B '<COLOR red>'>");
+    processAndCollectOutput(processor, "<!ELEMENT I '<B>' OPEN>");
+    processor.setMode(MXP_MODE_CODE_OPEN);
+    processAndCollectOutput(processor, "<I>");
+    QVERIFY(!client.bold());
+    QCOMPARE(client.fgColor, qsl("red"));
+    processAndCollectOutput(processor, "</I>");
+    QVERIFY(client.fgColor.isEmpty());
+  }
+
   // ---------------------------------------------------------------
   // Integration: MXP spec example should work in SECURE mode
   // ---------------------------------------------------------------
